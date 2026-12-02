@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Adaptador de recetas para Monsieur Cuisine compact SMCC 1100 A1 con memoria de aprendizajes y validación humana.">
+  <meta name="theme-color" content="#d64b2a">
+  <title>Monsieur Cuisine Compact · Adaptador de recetas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d64b2a'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial' font-size='26' font-weight='700' text-anchor='middle' fill='white'%3EMC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">MC</div>
+        <div class="brand-text">
+          <span class="brand-kicker">Monsieur Cuisine Compact · SMCC 1100 A1</span>
+          <span class="brand-title">Adaptador de recetas</span>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab is-active" data-action="switch-view" data-view="chat" type="button">Conversación</button>
+        <button class="tab" data-action="switch-view" data-view="recipes" type="button">Recetas <span class="pill-count" id="tabRecipesCount">0</span></button>
+        <button class="tab" data-action="switch-view" data-view="learning" type="button">Aprendizajes <span class="pill-count" id="tabMemoryCount">0</span></button>
+      </nav>
+      <div class="topbar-actions">
+        <span class="api-chip" id="apiChip"><span class="dot"></span> API sin configurar</span>
+        <button class="btn btn-ghost" data-action="open-settings" type="button">Ajustes API</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="view is-active" id="view-chat" data-view-panel="chat">
+        <div class="chat-layout">
+          <div class="chat-panel card">
+            <div class="chat-toolbar">
+              <div>
+                <h1 class="view-title">Conversación / Adaptar</h1>
+                <p class="view-subtitle">Pega una receta o ingredientes y adapta todo a la SMCC 1100 A1.</p>
+              </div>
+              <button class="btn btn-ghost btn-small" data-action="clear-chat" type="button">Limpiar chat</button>
+            </div>
+            <div class="reopen-slot" id="reopenSlot"></div>
+            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+            <div class="composer-wrap">
+              <form class="composer" id="composerForm">
+                <textarea id="composerInput" rows="2" placeholder="Escribe la receta, ingredientes y cantidades..."></textarea>
+                <button class="btn btn-primary send-btn" id="sendBtn" type="submit"><span>Enviar</span></button>
+              </form>
+              <div class="composer-hint">
+                <span>Enter para enviar · Shift + Enter para salto de línea</span>
+                <span id="composerStatus"></span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="chat-side">
+            <div class="card side-card">
+              <h2 class="side-title">Límites de la máquina</h2>
+              <ul class="limit-list">
+                <li><span class="limit-value">1,5 L</span><span>Vaso mezclador. Divide en tandas si se supera.</span></li>
+                <li><span class="limit-value">350 / 500 g</span><span>Harina máx. para masas firmes / fluidas.</span></li>
+                <li><span class="limit-value">37 °C → Niv. 3</span><span>Por encima de 37 °C, velocidad máxima 3.</span></li>
+                <li><span class="limit-value">Turbo</span><span>Prohibido con ingredientes calientes.</span></li>
+              </ul>
+            </div>
+            <div class="card side-card">
+              <div class="side-head">
+                <h2 class="side-title">Memoria de aprendizajes</h2>
+                <button class="link-btn" data-action="switch-view" data-view="learning" type="button">Ver todo</button>
+              </div>
+              <div id="memoryPreview" class="memory-preview"></div>
+            </div>
+            <div class="card side-card side-card-accent">
+              <h2 class="side-title">Cómo funciona</h2>
+              <p class="side-copy">El agente usa el manual de la SMCC 1100 A1 y tus correcciones guardadas. Valida cada receta: si algo falló, cuéntale qué mejorar y se generará una regla para las próximas.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-recipes" data-view-panel="recipes">
+        <div class="section-head">
+          <div>
+            <h1 class="view-title">Recetas guardadas</h1>
+            <p class="view-subtitle">Validadas por ti y listas para reabrir en el chat.</p>
+          </div>
+          <div class="section-head-actions">
+            <span class="results-count" id="recipesResultsCount">0 recetas</span>
+          </div>
+        </div>
+        <div class="card filter-card">
+          <div class="search-row">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input id="recipeSearch" type="search" placeholder="Buscar por título, ingrediente o palabra clave..." autocomplete="off">
+            </div>
+            <button class="btn btn-ghost btn-small" data-action="clear-filters" type="button">Limpiar filtros</button>
+          </div>
+          <div class="filters" id="recipeFilters"></div>
+        </div>
+        <div class="recipe-grid" id="recipeGrid"></div>
+      </section>
+
+      <section class="view" id="view-learning" data-view-panel="learning">
+        <div class="section-head">
+          <div>
+            <h1 class="view-title">Aprendizajes</h1>
+            <p class="view-subtitle">Reglas generales extraídas de tus correcciones. Se aplican a todas las recetas nuevas.</p>
+          </div>
+          <div class="section-head-actions">
+            <button class="btn btn-ghost btn-small" data-action="export-data" type="button">Exportar JSON</button>
+            <button class="btn btn-ghost btn-small" data-action="import-data" type="button">Importar JSON</button>
+          </div>
+        </div>
+        <div class="card add-rule-card">
+          <form id="addMemoryForm" class="add-rule-form">
+            <input id="newMemoryInput" type="text" placeholder="Añadir una regla manual (ej. para masa de pizza, usar Niv. 2 y 1 min)..." autocomplete="off">
+            <button class="btn btn-primary" type="submit">Añadir regla</button>
+          </form>
+          <p class="hint">También puedes editar o eliminar las reglas existentes. La memoria se inyecta automáticamente en el prompt del agente.</p>
+        </div>
+        <div class="memory-list" id="memoryList"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="settingsDialog" aria-labelledby="settingsTitle">
+    <form class="modal-card" id="settingsForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <h2 id="settingsTitle">Ajustes API</h2>
+          <p>La clave se guarda solo en tu navegador (localStorage). No se envía a ningún servidor propio.</p>
+        </div>
+        <button class="icon-btn" data-action="close-settings" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" data-action="preset" data-preset="openrouter">
+          <strong>OpenRouter</strong><span>Modelos gratuitos · openrouter/free</span>
+        </button>
+        <button type="button" class="preset-btn" data-action="preset" data-preset="google">
+          <strong>Google AI Studio</strong><span>Gemini · clave gratuita</span>
+        </button>
+        <button type="button" class="preset-btn" data-action="preset" data-preset="custom">
+          <strong>Personalizado</strong><span>Cualquier API compatible con OpenAI</span>
+        </button>
+      </div>
+      <label class="field">
+        <span>Endpoint URL</span>
+        <input id="settingEndpoint" type="url" placeholder="https://openrouter.ai/api/v1/chat/completions" autocomplete="off" required>
+      </label>
+      <label class="field">
+        <span>API Key</span>
+        <div class="input-with-action">
+          <input id="settingApiKey" type="password" placeholder="sk-or-v1-..." autocomplete="off" required>
+          <button type="button" class="btn btn-ghost btn-small" data-action="toggle-key">Mostrar</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>Model Name</span>
+        <input id="settingModel" type="text" placeholder="openrouter/free" autocomplete="off" required>
+      </label>
+      <div class="settings-actions">
+        <button type="button" class="btn btn-ghost" data-action="test-api">Probar conexión</button>
+        <button type="submit" class="btn btn-primary">Guardar ajustes</button>
+      </div>
+      <div class="settings-note" id="settingsTestResult"></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-wide" id="recipeDialog" aria-labelledby="recipeDialogTitle">
+    <div class="modal-card" id="recipeDetail"></div>
+  </dialog>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
