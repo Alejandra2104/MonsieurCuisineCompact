@@ -79,11 +79,11 @@ La API Key se guarda únicamente en el `localStorage` de tu navegador. No se env
 
 La aplicación ya está publicada en:
 
-<https://alejandra2104.github.io/MonsieurCousineCompact/>
+<https://alejandra2104.github.io/MonsieurCuisineCompact/>
 
 El repositorio de destino es:
 
-<https://github.com/Alejandra2104/MonsieurCousineCompact>
+<https://github.com/Alejandra2104/MonsieurCuisineCompact>
 
 La publicación está configurada desde la rama `main` y la carpeta `/ (root)`. Cada `git push` a `main` actualiza el sitio automáticamente.
 
@@ -97,7 +97,7 @@ La publicación está configurada desde la rama `main` y la carpeta `/ (root)`. 
 
 La app quedará disponible en:
 
-<https://alejandra2104.github.io/MonsieurCousineCompact/>
+<https://alejandra2104.github.io/MonsieurCuisineCompact/>
 
 ### Opción B: desde la terminal
 
@@ -106,7 +106,7 @@ git init
 git add .
 git commit -m "Añadir adaptador Monsieur Cuisine Compact"
 git branch -M main
-git remote add origin https://github.com/Alejandra2104/MonsieurCousineCompact.git
+git remote add origin https://github.com/Alejandra2104/MonsieurCuisineCompact.git
 git push -u origin main
 ```
 
